@@ -35,5 +35,7 @@ public class PersonalInformationDto {
     public void setQuestions(List<Question> questions) {
         Questions = questions;
     }
+    
+    
 
 }

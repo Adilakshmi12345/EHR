@@ -23,4 +23,30 @@ public class OderIdCreation {
     private Long amount;
     private LocalDate date;
     private String oder_id;
+	public long getId() {
+		return id;
+	}
+	public void setId(long id) {
+		this.id = id;
+	}
+	public Long getAmount() {
+		return amount;
+	}
+	public void setAmount(Long amount) {
+		this.amount = amount;
+	}
+	public LocalDate getDate() {
+		return date;
+	}
+	public void setDate(LocalDate date) {
+		this.date = date;
+	}
+	public String getOder_id() {
+		return oder_id;
+	}
+	public void setOder_id(String oder_id) {
+		this.oder_id = oder_id;
+	}
+    
+    
 }

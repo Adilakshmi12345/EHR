@@ -23,10 +23,10 @@ public class AttedenceController {
 
 	@PostMapping("/employee/{empId}")
 	public ResponseEntity<Map<String, Object>> createAttendance(@PathVariable Long empId,
-			@RequestParam LocalTime punchIn, @RequestParam String punchInMessage, @RequestParam LocalDate date)
+			@RequestParam LocalTime punchIn,  @RequestParam LocalDate date)
 			throws Exception {
 		try {
-			attendanceService.createAttendance(empId, punchIn, punchInMessage, date);
+			attendanceService.createAttendance(empId, punchIn,  date);
 			return ResponseEntity.ok(Collections.singletonMap("message", "Attendance created successfully"));
 		} catch (Exception e) {
 			throw new Exception(e.getMessage());
@@ -38,10 +38,10 @@ public class AttedenceController {
 
 	@PutMapping("/update/{id}")
 	public ResponseEntity<Map<String, Object>> updateAttendance(@PathVariable Long id, @RequestParam LocalTime punchOut,
-			@RequestParam String punchOutMessage, @RequestParam LocalTime punchIn, @RequestParam String punchInMessage,
+			 @RequestParam LocalTime punchIn, 
 			@RequestParam LocalDate date, @RequestParam String name) throws Exception {
 		try {
-			attendanceService.updateAttendance(id, punchOut, punchOutMessage, punchIn, punchInMessage, date, name);
+			attendanceService.updateAttendance(id, punchOut,  punchIn,  date, name);
 			return ResponseEntity.ok(Collections.singletonMap("message", "logout added successfully"));
 		} catch (Exception e) {
 			throw new Exception(e.getMessage());

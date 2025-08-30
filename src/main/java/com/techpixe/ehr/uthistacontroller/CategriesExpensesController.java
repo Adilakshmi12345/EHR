@@ -1,4 +1,4 @@
-package com.techpixe.ehr.controller;
+package com.techpixe.ehr.uthistacontroller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -9,8 +9,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.techpixe.ehr.sentity.CategriesExpenses;
 import com.techpixe.ehr.service.CategriesExpensesService;
+import com.techpixe.ehr.uthista.CategriesExpenses;
 
 @RestController
 @RequestMapping("/api/categoreis")

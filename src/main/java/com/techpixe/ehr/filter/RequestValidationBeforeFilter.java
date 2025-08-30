@@ -11,12 +11,12 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 
-
-
 public class RequestValidationBeforeFilter implements Filter {
 
-
     /**
+     * Processes the incoming request, allowing OPTIONS requests to pass through for CORS preflight
+     * and validating Basic Authentication headers for other requests.
+     *
      * @param request  The request to process
      * @param response The response associated with the request
      * @param chain    Provides access to the next filter in the chain for this filter to pass the request and response
@@ -29,21 +29,30 @@ public class RequestValidationBeforeFilter implements Filter {
             throws IOException, ServletException {
         HttpServletRequest req = (HttpServletRequest) request;
         HttpServletResponse res = (HttpServletResponse) response;
+
+        // Allow OPTIONS requests to pass through for CORS preflight
+        if ("OPTIONS".equalsIgnoreCase(req.getMethod())) {
+            System.out.println("Handling OPTIONS request for: " + req.getRequestURI());
+            chain.doFilter(request, response);
+            return;
+        }
+
+        // Existing logic for validating Basic Authentication headers
         String header = req.getHeader(HttpHeaders.AUTHORIZATION);
-        if(null != header) {
+        if (null != header) {
             header = header.trim();
-            if(StringUtils.startsWithIgnoreCase(header, "Basic ")) {
+            if (StringUtils.startsWithIgnoreCase(header, "Basic ")) {
                 byte[] base64Token = header.substring(6).getBytes(StandardCharsets.UTF_8);
                 byte[] decoded;
                 try {
                     decoded = Base64.getDecoder().decode(base64Token);
                     String token = new String(decoded, StandardCharsets.UTF_8); // un:pwd
                     int delim = token.indexOf(":");
-                    if(delim== -1) {
+                    if (delim == -1) {
                         throw new BadCredentialsException("Invalid basic authentication token");
                     }
-                    String email = token.substring(0,delim);
-                    if(email.toLowerCase().contains("test")) {
+                    String email = token.substring(0, delim);
+                    if (email.toLowerCase().contains("test")) {
                         res.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                         return;
                     }

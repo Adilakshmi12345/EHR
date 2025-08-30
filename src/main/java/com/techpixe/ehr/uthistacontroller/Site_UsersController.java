@@ -1,4 +1,4 @@
-package com.techpixe.ehr.controller;
+package com.techpixe.ehr.uthistacontroller;
 
 import java.sql.Time;
 import java.util.Collections;
@@ -18,8 +18,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.techpixe.ehr.sentity.Site_users;
-import com.techpixe.ehr.service.Site_UsersService;
+import com.techpixe.ehr.uthista.Site_users;
+import com.techpixe.ehr.uthistaservice.Site_UsersService;
 
 @RestController
 @RequestMapping("/api/")

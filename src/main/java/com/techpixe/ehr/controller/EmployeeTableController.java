@@ -52,7 +52,7 @@ public class EmployeeTableController {
 			@RequestParam(required = false) String bankName, @RequestParam(required = false) Long bankAccountNo,
 			@RequestParam(required = false) String iFSCCode, @RequestParam(required = false) String pfAccountNo,
 			@RequestParam(required = false) Integer totalDays, @RequestParam(required = false) Integer presentDays,
-			@RequestParam(required = false) byte[] photograph, @RequestParam(required = false) HR user)
+			@RequestParam(required = false) MultipartFile photograph, @RequestParam(required = false) HR user)
 			throws Exception {
 		try {
 			employeeTableService.updateEmployee(id, empCode, dob, gender, maritalStatus, nationality, address, city,

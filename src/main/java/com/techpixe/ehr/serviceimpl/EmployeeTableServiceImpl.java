@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -55,7 +56,7 @@ public class EmployeeTableServiceImpl implements EmployeeTableService {
 			String maritalStatus, String nationality, String address, String city, String state, String country,
 			String identification, String idNumber, String employeeType, LocalDate joiningDate, String bloodGroup,
 			String designation, String department, Long panNo, String bankName, Long bankAccountNo, String iFSCCode,
-			String pfAccountNo, Integer totalDays, Integer presentDays, byte[] photograph, HR user) {
+			String pfAccountNo, Integer totalDays, Integer presentDays, MultipartFile photograph, HR user) {
 
 		return employeeTableRepository.findById(id).map(employee -> {
 			System.out.println("i am in edit method");
@@ -108,7 +109,11 @@ public class EmployeeTableServiceImpl implements EmployeeTableService {
 			if (presentDays != null)
 				employee.setPresentDays(presentDays);
 			if (photograph != null)
-				employee.setPhotograph(photograph);
+				try {
+					employee.setPhotograph(photograph.getBytes());
+				} catch (IOException e) {
+					e.printStackTrace();
+				}
 			if (user != null)
 				employee.setUser(user);
 			return employeeTableRepository.save(employee);

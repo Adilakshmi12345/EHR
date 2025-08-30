@@ -22,7 +22,7 @@ public class AttendanceServiceImpl implements AttendanceService {
 	@Autowired
 	private EmployeeTableRepository employeeTableRepository;
 
-	public Attendance createAttendance(Long empId, LocalTime punchIn, String punchInMessage, LocalDate date) {
+	public Attendance createAttendance(Long empId, LocalTime punchIn, LocalDate date) {
 		EmployeeTable employeeTable = employeeTableRepository.findById(empId)
 				.orElseThrow(() -> new RuntimeException(empId + " is not present"));
 		Attendance attendance = new Attendance();
@@ -31,13 +31,13 @@ public class AttendanceServiceImpl implements AttendanceService {
 		attendance.setEmpCode(employeeTable.getEmpCode());
 		attendance.setAttendance(true);
 		attendance.setPunchIn(punchIn);
-		attendance.setPunchInMessage(punchInMessage);
+		//attendance.setPunchInMessage(punchInMessage);
 		attendance.setDate(date);
 		return attedenceRepository.save(attendance);
 	}
 
-	public Attendance updateAttendance(Long id, LocalTime punchOut, String punchOutMessage, LocalTime punchIn,
-			String punchInMessage, LocalDate date, String name) {
+	public Attendance updateAttendance(Long id, LocalTime punchOut, LocalTime punchIn,
+			 LocalDate date, String name) {
 		Attendance attendance = attedenceRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("Attendance not found"));
 
@@ -45,8 +45,8 @@ public class AttendanceServiceImpl implements AttendanceService {
 		attendance.setName(name);
 		attendance.setPunchIn(punchIn);
 		attendance.setPunchOut(punchOut);
-		attendance.setPunchInMessage(punchInMessage);
-		attendance.setPunchOutMessage(punchOutMessage);
+		//attendance.setPunchInMessage(punchInMessage);
+		//attendance.setPunchOutMessage(punchOutMessage);
 		Duration duration = Duration.between(punchIn, punchOut);
 		long hours = duration.toHours();
 		long minutes = duration.toMinutes() % 60;

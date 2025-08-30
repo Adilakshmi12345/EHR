@@ -1,4 +1,4 @@
-package com.techpixe.ehr.serviceimpl;
+package com.techpixe.ehr.uthistaserviceimpl;
 
 import java.io.IOException;
 import java.time.LocalDate;
@@ -16,9 +16,9 @@ import org.springframework.web.server.ResponseStatusException;
 import com.techpixe.ehr.enumClass.CategoryType;
 import com.techpixe.ehr.enumClass.FormType;
 import com.techpixe.ehr.enumClass.PaymentMode;
-import com.techpixe.ehr.repo.CategriesExpensesRepository;
-import com.techpixe.ehr.sentity.CategriesExpenses;
 import com.techpixe.ehr.service.CategriesExpensesService;
+import com.techpixe.ehr.uthista.CategriesExpenses;
+import com.techpixe.ehr.uthistarepo.CategriesExpensesRepository;
 
 @Service
 public class CategriesExpensesServiceImpl implements CategriesExpensesService {

@@ -25,6 +25,8 @@ public class AddJobDetailsDto {
         this.noOfVacancies = noOfVacancies;
         this.overallPercentage = overallPercentage;
     }
+    
+    //
 
     public String getJobTitle() {
         return jobTitle;

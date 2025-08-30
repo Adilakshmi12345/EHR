@@ -1,4 +1,4 @@
-package com.techpixe.ehr.service;
+package com.techpixe.ehr.uthistaservice;
 
 import java.io.IOException;
 import java.sql.Time;
@@ -7,7 +7,7 @@ import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.techpixe.ehr.sentity.Site_users;
+import com.techpixe.ehr.uthista.Site_users;
 
 public interface Site_UsersService {
 

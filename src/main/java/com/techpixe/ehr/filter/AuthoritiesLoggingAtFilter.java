@@ -9,7 +9,7 @@ import java.io.IOException;
 public class AuthoritiesLoggingAtFilter implements Filter {
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
-        log.info("Authentication Validation is in progress");
+       // log.info("Authentication Validation is in progress");
         chain.doFilter(request, response);
     }
 }

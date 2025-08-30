@@ -16,22 +16,24 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class UserDetailsServiceEHR implements UserDetailsService {
-    @Autowired
-    private final ClientsRepository clientsRepository;
+	@Autowired
+	private final ClientsRepository clientsRepository;
 
-    @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
 
-        String password = "";
-        String role = "";
-        List<Object[]> result = clientsRepository.findPasswordAndRoleByEmail(username);
-        for (Object[] row : result) {
-            password = (String) row[0];
-            role = (String) row[1];
 
-        }
-        List<GrantedAuthority> authorityList = List.of(new SimpleGrantedAuthority(role));
+	@Override
+	public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
 
-        return new User(username, password, authorityList);
-    }
+		String password = "";
+		String role = "";
+		List<Object[]> result = clientsRepository.findPasswordAndRoleByEmail(username);
+		for (Object[] row : result) {
+			password = (String) row[0];
+			role = (String) row[1];
+
+		}
+		List<GrantedAuthority> authorityList = List.of(new SimpleGrantedAuthority(role));
+
+		return new User(username, password, authorityList);
+	}
 }

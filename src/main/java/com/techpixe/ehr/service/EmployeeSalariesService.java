@@ -5,7 +5,7 @@ import org.springframework.data.domain.Page;
 import com.techpixe.ehr.enumClass.CategoryType;
 import com.techpixe.ehr.enumClass.FormType;
 import com.techpixe.ehr.enumClass.PaymentMode;
-import com.techpixe.ehr.sentity.EmployeeSalaries;
+import com.techpixe.ehr.uthista.EmployeeSalaries;
 
 public interface EmployeeSalariesService {
 

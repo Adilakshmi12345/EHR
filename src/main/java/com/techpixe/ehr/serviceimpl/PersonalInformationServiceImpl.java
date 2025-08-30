@@ -20,6 +20,7 @@ import org.apache.poi.hwpf.extractor.WordExtractor;
 import org.apache.poi.xwpf.extractor.XWPFWordExtractor;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.apache.tika.Tika;
+import org.apache.tika.exception.TikaException;
 import org.apache.tomcat.util.http.fileupload.impl.SizeLimitExceededException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -45,6 +46,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.stream.Collectors;
+import java.util.regex.*;
+import java.util.*;
 
 @Service
 public class PersonalInformationServiceImpl implements PersonalInformationService {
@@ -58,6 +61,7 @@ public class PersonalInformationServiceImpl implements PersonalInformationServic
 	private UserRepository userRepository;
 	@Autowired
 	private EmailService emailService;
+
 	@Value("$(spring.mail.username)")
 	private String fromMail;
 
@@ -69,6 +73,12 @@ public class PersonalInformationServiceImpl implements PersonalInformationServic
 		return personalInformationRepository.findByEmailID(emailid);
 	}
 
+	private static final Pattern EMAIL_PATTERN = Pattern
+			.compile("\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\b", Pattern.CASE_INSENSITIVE);
+
+	private static final Pattern PHONE_PATTERN = Pattern.compile(
+			"(\\+?(\\d{1,3})[-.\\s]?)?(\\(?\\d{3}\\)?[-.\\s]?)?\\d{3}[-.\\s]?\\d{4}\\b", Pattern.CASE_INSENSITIVE);
+
 	@Override
 	public PersonalInformation savePersonalInformation(MultipartFile file, Long user_Id) throws Exception {
 		HR user = userRepository.findById(user_Id)
@@ -76,71 +86,126 @@ public class PersonalInformationServiceImpl implements PersonalInformationServic
 		Long subscriptions = subscriptionPlanRepository.findLatestSubscriptionIdByUserId(user.getUser_Id());
 		PersonalInformation personalInformation = new PersonalInformation();
 		Long TotalResumesCountcount = getCountByUserId(user_Id);
-		System.err.println("TotalResumesCountcount" + TotalResumesCountcount);
+
 		if (subscriptions != null) {
 			SubscriptionPlan latestSubscription = subscriptionPlanRepository.findById(subscriptions)
 					.orElseThrow(() -> new RuntimeException(subscriptions + " Subscription plan not found"));
-			System.out.println(latestSubscription.getPlanType() + " &&" + latestSubscription.getTotalResumes());
+
 			try {
 				if ("LifeTime".equals(latestSubscription.getPlanType())
 						&& latestSubscription.getTotalResumes() <= TotalResumesCountcount) {
-
 					throw new SizeLimitExceededException("You have reached the maximum limit of resumes",
 							latestSubscription.getTotalResumes(), TotalResumesCountcount);
-
 				} else {
+					// Process file and extract text first to get candidate info
 					byte[] fileBytes = file.getBytes();
-					personalInformation.setResume(fileBytes);
+					String extractedText = extractTextFromFile(file, fileBytes);
+					// System.err.print(extractedText);
+					personalInformation.setResumeTextData(extractedText);
 
-					String extractedText = "";
+					// Extract candidate email and phone from resume text (you'll need to implement
+					// this)
+					String candidateEmail = extractEmailFromText(extractedText);
+					System.err.print(candidateEmail);
+					String candidatePhone = extractPhoneFromText(extractedText);
+					System.err.print(candidatePhone);
+
+					// Check if candidate has attempted recently
+					if (candidateEmail != null || candidatePhone != null) {
+						List<PersonalInformation> recentAttempts = personalInformationRepository
+								.findRecentByEmailOrMobile(candidateEmail, candidatePhone);
+
+						if (!recentAttempts.isEmpty()) {
+							PersonalInformation lastAttempt = recentAttempts.get(0);
+							if (lastAttempt.getInterviewDate() != null
+									&& lastAttempt.getInterviewDate().isAfter(LocalDate.now().minusMonths(3))) {
+								throw new RuntimeException(
+										"This candidate has already attempted an interview within the last 3 months");
+							}
+						}
+					}
+
+					// Continue with saving the resume if checks pass
+					personalInformation.setResume(fileBytes);
 					String allJobTitles = user.getAddJobDetails().stream().map(AddJobDetails::getJobTitle)
 							.collect(Collectors.joining(", "));
 					personalInformation.setUser(user);
 					personalInformation.setJobRole(allJobTitles);
-					// personalInformation.setJobRole(jobDetails.getJobTitle());
-
-					if (file.getOriginalFilename().endsWith(".pdf")) {
-						try (PDDocument document = PDDocument.load(fileBytes)) {
-							PDFTextStripper pdfStripper = new PDFTextStripper();
-							extractedText = pdfStripper.getText(document);
-							// System.err.println(extractedText + "extractedText");
-
-							personalInformation.setResumeTextData(extractedText);
-
-						}
-					} else if (file != null && file.getOriginalFilename().endsWith(".docx")) {
-						try (XWPFDocument docx = new XWPFDocument(new ByteArrayInputStream(fileBytes))) {
-							XWPFWordExtractor extractor = new XWPFWordExtractor(docx);
-							extractedText = extractor.getText();
-							personalInformation.setResumeTextData(extractedText);
-
-						}
-					} else if (file != null && file.getOriginalFilename().endsWith(".doc")) {
-						try (HWPFDocument doc = new HWPFDocument(new ByteArrayInputStream(fileBytes))) {
-							WordExtractor extractor = new WordExtractor(doc);
-							extractedText = extractor.getText();
-							personalInformation.setResumeTextData(extractedText);
-
-						}
-					} else {
-						// Fallback to Tika for other file types
-						Tika tika = new Tika();
-						extractedText = tika.parseToString(new ByteArrayInputStream(fileBytes));
-						// System.err.println(extractedText + "extractedText");
-
-						personalInformation.setResumeTextData(extractedText);
-
-					}
+					String yearsOfExperience = user.getAddJobDetails().stream().map(AddJobDetails::getYearsOfExperience)
+							.map(String::valueOf).collect(Collectors.joining(", "));
+					personalInformation.setYearsOfExperince(yearsOfExperience);
 				}
 			} catch (Exception e) {
 				throw new Exception(e.getMessage());
 			}
-
 		} else {
 			throw new RuntimeException(subscriptions + "  Subscription plan not found");
 		}
 
 		return personalInformationRepository.save(personalInformation);
+	}
+
+	private String extractEmailFromText(String text) {
+		if (text == null || text.isEmpty()) {
+			return null;
+		}
+
+		Matcher matcher = EMAIL_PATTERN.matcher(text);
+		if (matcher.find()) {
+			return matcher.group().toLowerCase(); // Return first match in lowercase
+		}
+		return null;
+	}
+
+	private String extractPhoneFromText(String text) {
+		if (text == null || text.isEmpty()) {
+			return null;
+		}
+
+		// First try to find a phone number with country code
+		Matcher matcher = PHONE_PATTERN.matcher(text);
+		List<String> phoneNumbers = new ArrayList<>();
+
+		while (matcher.find()) {
+			String phone = matcher.group().replaceAll("[^0-9+]", "") // Remove all non-digit characters except +
+					.replaceAll("^\\+?0+", ""); // Remove leading zeros
+
+			// Basic validation - at least 10 digits for international numbers
+			if (phone.length() >= 10) {
+				phoneNumbers.add(phone);
+			}
+		}
+
+		if (!phoneNumbers.isEmpty()) {
+			// Return the phone number that appears first in the text
+			return phoneNumbers.get(0);
+		}
+		return null;
+	}
+
+	// Helper method to extract text from different file types
+	private String extractTextFromFile(MultipartFile file, byte[] fileBytes) throws IOException, TikaException {
+		String extractedText = "";
+		if (file.getOriginalFilename().endsWith(".pdf")) {
+			try (PDDocument document = PDDocument.load(fileBytes)) {
+				PDFTextStripper pdfStripper = new PDFTextStripper();
+				extractedText = pdfStripper.getText(document);
+			}
+		} else if (file != null && file.getOriginalFilename().endsWith(".docx")) {
+			try (XWPFDocument docx = new XWPFDocument(new ByteArrayInputStream(fileBytes))) {
+				XWPFWordExtractor extractor = new XWPFWordExtractor(docx);
+				extractedText = extractor.getText();
+			}
+		} else if (file != null && file.getOriginalFilename().endsWith(".doc")) {
+			try (HWPFDocument doc = new HWPFDocument(new ByteArrayInputStream(fileBytes))) {
+				WordExtractor extractor = new WordExtractor(doc);
+				extractedText = extractor.getText();
+			}
+		} else {
+			Tika tika = new Tika();
+			extractedText = tika.parseToString(new ByteArrayInputStream(fileBytes));
+		}
+		return extractedText;
 	}
 
 	@Override
@@ -541,3 +606,80 @@ public class PersonalInformationServiceImpl implements PersonalInformationServic
 //
 //		return personalInformation;
 //	}
+
+//@Override
+//public PersonalInformation savePersonalInformation(MultipartFile file, Long user_Id) throws Exception {
+//	HR user = userRepository.findById(user_Id)
+//			.orElseThrow(() -> new RuntimeException("HR ID  " + user_Id + " is not found"));
+//	Long subscriptions = subscriptionPlanRepository.findLatestSubscriptionIdByUserId(user.getUser_Id());
+//	PersonalInformation personalInformation = new PersonalInformation();
+//	Long TotalResumesCountcount = getCountByUserId(user_Id);
+//	//System.err.println("TotalResumesCountcount" + TotalResumesCountcount);
+//	if (subscriptions != null) {
+//		SubscriptionPlan latestSubscription = subscriptionPlanRepository.findById(subscriptions)
+//				.orElseThrow(() -> new RuntimeException(subscriptions + " Subscription plan not found"));
+//		System.out.println(latestSubscription.getPlanType() + " &&" + latestSubscription.getTotalResumes());
+//		try {
+//			if ("LifeTime".equals(latestSubscription.getPlanType())
+//					&& latestSubscription.getTotalResumes() <= TotalResumesCountcount) {
+//
+//				throw new SizeLimitExceededException("You have reached the maximum limit of resumes",
+//						latestSubscription.getTotalResumes(), TotalResumesCountcount);
+//
+//			} else {
+//				byte[] fileBytes = file.getBytes();
+//				personalInformation.setResume(fileBytes);
+//
+//				String extractedText = "";
+//				String allJobTitles = user.getAddJobDetails().stream().map(AddJobDetails::getJobTitle)
+//						.collect(Collectors.joining(", "));
+//				personalInformation.setUser(user);
+//				personalInformation.setJobRole(allJobTitles);
+//				String yearsOfExperience = user.getAddJobDetails().stream().map(AddJobDetails::getYearsOfExperience)
+//						.map(String::valueOf) // Convert Integer to String
+//						.collect(Collectors.joining(", "));
+//				// personalInformation.setJobRole(jobDetails.getJobTitle());
+//				personalInformation.setYearsOfExperince(yearsOfExperience);
+//				if (file.getOriginalFilename().endsWith(".pdf")) {
+//					try (PDDocument document = PDDocument.load(fileBytes)) {
+//						PDFTextStripper pdfStripper = new PDFTextStripper();
+//						extractedText = pdfStripper.getText(document);
+//						// System.err.println(extractedText + "extractedText");
+//
+//						personalInformation.setResumeTextData(extractedText);
+//
+//					}
+//				} else if (file != null && file.getOriginalFilename().endsWith(".docx")) {
+//					try (XWPFDocument docx = new XWPFDocument(new ByteArrayInputStream(fileBytes))) {
+//						XWPFWordExtractor extractor = new XWPFWordExtractor(docx);
+//						extractedText = extractor.getText();
+//						personalInformation.setResumeTextData(extractedText);
+//
+//					}
+//				} else if (file != null && file.getOriginalFilename().endsWith(".doc")) {
+//					try (HWPFDocument doc = new HWPFDocument(new ByteArrayInputStream(fileBytes))) {
+//						WordExtractor extractor = new WordExtractor(doc);
+//						extractedText = extractor.getText();
+//						personalInformation.setResumeTextData(extractedText);
+//
+//					}
+//				} else {
+//					// Fallback to Tika for other file types
+//					Tika tika = new Tika();
+//					extractedText = tika.parseToString(new ByteArrayInputStream(fileBytes));
+//					// System.err.println(extractedText + "extractedText");
+//
+//					personalInformation.setResumeTextData(extractedText);
+//
+//				}
+//			}
+//		} catch (Exception e) {
+//			throw new Exception(e.getMessage());
+//		}
+//
+//	} else {
+//		throw new RuntimeException(subscriptions + "  Subscription plan not found");
+//	}
+//
+//	return personalInformationRepository.save(personalInformation);
+//}

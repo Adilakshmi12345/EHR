@@ -4,6 +4,7 @@ import com.techpixe.ehr.dto.PersonalInfoDto;
 import com.techpixe.ehr.dto.PersonalInformationDto;
 import com.techpixe.ehr.entity.PersonalInformation;
 import com.techpixe.ehr.entity.Question;
+import com.techpixe.ehr.exceptionhandle.SizeLimitExceededException;
 import com.techpixe.ehr.service.EmailService;
 import com.techpixe.ehr.service.PersonalInformationService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,7 +16,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/candidates")
@@ -28,14 +31,57 @@ public class PersonalInformationController {
 	private EmailService emailService;
 
 	@PostMapping("/upload-resume/{user_id}")
-	public PersonalInformation uploadResume(@RequestParam(required = false) MultipartFile file,
-
-			@PathVariable Long user_id) throws Exception {
-
-		PersonalInformation savedPersonalInformation = personalInformationService.savePersonalInformation(file,
-				user_id);
-		return savedPersonalInformation;
-
+	public ResponseEntity<?> uploadResume(
+	        @RequestParam(required = false) MultipartFile file,
+	        @PathVariable Long user_id) {
+	    
+	    try {
+	        // Validate file
+	        if (file == null || file.isEmpty()) {
+	            throw new IllegalArgumentException("Resume file is required");
+	        }
+	        
+	        // Validate file type
+	        String contentType = file.getContentType();
+	        if (!Arrays.asList("application/pdf", "application/msword", 
+	                           "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+	                .contains(contentType)) {
+	            throw new IllegalArgumentException("Only PDF, DOC, and DOCX files are allowed");
+	        }
+	        
+	        // Validate file size (e.g., 5MB max)
+	        if (file.getSize() > 5_242_880) {
+	            throw new IllegalArgumentException("File size exceeds 5MB limit");
+	        }
+	        
+	        PersonalInformation savedPersonalInformation = personalInformationService
+	                .savePersonalInformation(file, user_id);
+	        
+	        return ResponseEntity.ok(savedPersonalInformation);
+	        
+	    } catch (SizeLimitExceededException e) {
+	        return ResponseEntity.status(HttpStatus.PAYMENT_REQUIRED)
+	                .body(Map.of(
+	                    "error", "Subscription limit reached",
+	                    "message", e.getMessage()
+	           
+	                ));
+	    } catch (IllegalArgumentException e) {
+	        return ResponseEntity.badRequest().body(Map.of(
+	            "error", "Validation error",
+	            "message", e.getMessage()
+	        ));
+	    } catch (RuntimeException e) {
+	        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+	            "error", "Candidate restriction",
+	            "message", e.getMessage()
+	        ));
+	    } catch (Exception e) {
+	        return ResponseEntity.internalServerError().body(Map.of(
+	            "error", "Processing error",
+	            "message", "Failed to process resume"
+	        ));
+	    }
 	}
 
 	@PutMapping("/update-Details/{user_id}")

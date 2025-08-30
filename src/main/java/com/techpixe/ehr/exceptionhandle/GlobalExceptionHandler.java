@@ -147,4 +147,15 @@ public class GlobalExceptionHandler {
 		return new ResponseEntity<>(errorDetails, status);
 	}
 
+	@ExceptionHandler(SizeLimitExceededException.class)
+    public ResponseEntity<Map<String, Object>> handleSizeLimit(SizeLimitExceededException ex) {
+        Map<String, Object> error = new HashMap<>();
+        error.put("error", "Resume Limit Exceeded");
+        error.put("message", ex.getMessage());
+        error.put("maxLimit", ex.getMaxLimit());
+        error.put("currentCount", ex.getCurrentCount());
+        return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+    }
+
+   
 }

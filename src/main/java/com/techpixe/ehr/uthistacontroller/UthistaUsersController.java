@@ -1,4 +1,4 @@
-package com.techpixe.ehr.controller;
+package com.techpixe.ehr.uthistacontroller;
 
 import org.apache.coyote.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,7 +25,7 @@ public class UthistaUsersController {
 	@PostMapping("/login")
 	public ResponseEntity<?> login(@RequestParam @Email(message = "Invalid email") String email,
 			@RequestParam @NotBlank(message = "Password is required") String password) throws BadRequestException {
-		return uthistaUsersService.loginByEmail(email, password);
+			return uthistaUsersService.loginByEmail(email, password);
 	}
 
 }

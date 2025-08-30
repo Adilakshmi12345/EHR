@@ -21,7 +21,9 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 @Configuration
 @EnableTransactionManagement
-@EnableJpaRepositories(basePackages = "com.techpixe.ehr.repository", entityManagerFactoryRef = "primaryEntityManagerFactory", transactionManagerRef = "primaryTransactionManager")
+@EnableJpaRepositories(basePackages = "com.techpixe.ehr.repository",
+entityManagerFactoryRef = "primaryEntityManagerFactory",
+transactionManagerRef = "primaryTransactionManager")
 public class PrimaryDataSourceConfig {
 
 	@Autowired

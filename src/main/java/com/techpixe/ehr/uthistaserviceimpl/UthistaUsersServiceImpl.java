@@ -1,4 +1,4 @@
-package com.techpixe.ehr.serviceimpl;
+package com.techpixe.ehr.uthistaserviceimpl;
 
 import javax.management.RuntimeErrorException;
 
@@ -13,9 +13,9 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import com.techpixe.ehr.constant.ApplicationConstants;
 import com.techpixe.ehr.dto.ErrorResponseDto;
 import com.techpixe.ehr.dto.LoginResponseDTO;
-import com.techpixe.ehr.repo.UthistaUsersRepository;
-import com.techpixe.ehr.sentity.UthistaUsers;
 import com.techpixe.ehr.service.UthistaUsersService;
+import com.techpixe.ehr.uthista.UthistaUsers;
+import com.techpixe.ehr.uthistarepo.UthistaUsersRepository;
 
 @Service
 public class UthistaUsersServiceImpl implements UthistaUsersService {

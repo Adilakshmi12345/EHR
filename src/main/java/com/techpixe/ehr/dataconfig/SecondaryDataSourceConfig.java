@@ -24,7 +24,9 @@ import jakarta.persistence.EntityManagerFactory;
 
 @Configuration
 @EnableTransactionManagement
-@EnableJpaRepositories(basePackages = "com.techpixe.ehr.repo", entityManagerFactoryRef = "secondaryEntityManagerFactory", transactionManagerRef = "secondaryTransactionManager")
+@EnableJpaRepositories(basePackages = "com.techpixe.ehr.uthistarepo", 
+entityManagerFactoryRef = "secondaryEntityManagerFactory",
+transactionManagerRef = "secondaryTransactionManager")
 public class SecondaryDataSourceConfig {
 	@Autowired
 	private Environment environment;
@@ -36,7 +38,7 @@ public class SecondaryDataSourceConfig {
 		dataSource.setUrl(environment.getProperty("second.datasource.url"));
 		dataSource.setDriverClassName("com.mysql.cj.jdbc.Driver");
 		dataSource.setUsername(environment.getProperty("second.datasource.username"));
-		dataSource.setPassword(environment.getProperty("second.datasource.password"));
+		dataSource.setPassword(environment.getProperty("second.datasource.password"));	
 
 		return dataSource;
 	}
@@ -45,16 +47,16 @@ public class SecondaryDataSourceConfig {
 	 public LocalContainerEntityManagerFactoryBean entityManagerFactoryBean(){
         LocalContainerEntityManagerFactoryBean bean = new LocalContainerEntityManagerFactoryBean();
         bean.setDataSource(dataSource());
-        bean.setPackagesToScan("com.techpixe.ehr.sentity");
+        bean.setPackagesToScan("com.techpixe.ehr.uthista");
 
         JpaVendorAdapter adapter = new HibernateJpaVendorAdapter();
-        bean.setJpaVendorAdapter(adapter);
-
+        bean.setJpaVendorAdapter(adapter);  
+        
         Map<String,String> props = new HashMap<>();
         props.put("hibernate.dialect","org.hibernate.dialect.MySQLDialect");
-        props.put("hibernate.show_sql","true");
-        props.put("hibernate.hbm2ddl.auto","update");
-        bean.setJpaPropertyMap(props);
+        props.put("hibernate.show_sql","true"); 
+        props.put("hibernate.hbm2ddl.auto","update"); 
+        bean.setJpaPropertyMap(props); 
 
         return bean;
     }

@@ -1,4 +1,4 @@
-package com.techpixe.ehr.serviceimpl;
+package com.techpixe.ehr.uthistaserviceimpl;
 
 import java.io.IOException;
 import java.sql.Time;
@@ -18,9 +18,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.techpixe.ehr.repo.Site_UsersRepository;
-import com.techpixe.ehr.sentity.Site_users;
-import com.techpixe.ehr.service.Site_UsersService;
+import com.techpixe.ehr.uthista.Site_users;
+import com.techpixe.ehr.uthistarepo.Site_UsersRepository;
+import com.techpixe.ehr.uthistaservice.Site_UsersService;
 
 @Service
 public class Site_UsersServiceImpl implements Site_UsersService {

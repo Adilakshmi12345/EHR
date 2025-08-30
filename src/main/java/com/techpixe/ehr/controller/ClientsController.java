@@ -37,6 +37,7 @@ import java.util.stream.Collectors;
 public class ClientsController {
 	private final Environment env;
 	private final AuthenticationManager authenticationManager;
+
 	@Autowired
 	public ClientsService clientsService;
 

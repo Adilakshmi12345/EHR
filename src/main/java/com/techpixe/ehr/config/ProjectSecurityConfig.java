@@ -46,9 +46,9 @@ public class ProjectSecurityConfig {
 					@Override
 					public CorsConfiguration getCorsConfiguration(HttpServletRequest request) {
 						CorsConfiguration config = new CorsConfiguration();
-						config.setAllowedOriginPatterns(Collections.singletonList("*"));
-						// config.setAllowedOrigins(Arrays.asList("https://smartaihr.com",
-						// "https://twgads.com", "http://localhost:3000"));
+						config.setAllowedOriginPatterns(Arrays.asList("*"));
+						 config.setAllowedOrigins(Arrays.asList("https://smartaihr.com",
+						 "https://twgads.com", "http://localhost:3000"));
 
 						config.setAllowedMethods(Collections.singletonList("*"));
 						config.setAllowCredentials(true);
@@ -90,7 +90,6 @@ public class ProjectSecurityConfig {
 								"/api/candidates/upload-resume/{user_id}",
 
 								"/api/payHeads/{payHeadId}", "/api/payHeads/user/{userId}",
-								"/api/subscriptions/upgrade/{userId}",
 
 								"/api/employees/{id}", "/api/employees/update/{id}",
 								"/api/employees/addPayHeaddetails/{id}", "/api/employees/delete/{id}",
@@ -111,7 +110,7 @@ public class ProjectSecurityConfig {
 								"/api/users/sendingEmail", "/api/users/save", "/api/salaries/getAllEmployee",
 								"/api/categoreis/getAllExpenses", "/api/getAllSiteUsersData", "/api/uthista/login",
 								"/api/check-attendance/{employeeId}", "/api/saveClockIn/{employeeId}",
-								"/api/saveClockOut/{employeeId}","/actuator/**")
+								"/api/saveClockOut/{employeeId}","/actuator/**","/api/subscriptions/upgrade/{userId}")
 						.permitAll().requestMatchers(AUTH_WHITE_LIST).permitAll()
 
 				);

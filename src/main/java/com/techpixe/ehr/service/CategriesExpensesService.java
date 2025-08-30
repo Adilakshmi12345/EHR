@@ -8,7 +8,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.techpixe.ehr.enumClass.CategoryType;
 import com.techpixe.ehr.enumClass.FormType;
 import com.techpixe.ehr.enumClass.PaymentMode;
-import com.techpixe.ehr.sentity.CategriesExpenses;
+import com.techpixe.ehr.uthista.CategriesExpenses;
 
 public interface CategriesExpensesService {
 	

@@ -30,4 +30,62 @@ public class Question {
     @JoinColumn(name = "candidate_Id")
     private PersonalInformation personalInformation;
 
+	public Long getQuestion_Id() {
+		return question_Id;
+	}
+
+	public void setQuestion_Id(Long question_Id) {
+		this.question_Id = question_Id;
+	}
+
+	public String getQuestion() {
+		return question;
+	}
+
+	public void setQuestion(String question) {
+		this.question = question;
+	}
+
+	public int getMinimumTime() {
+		return minimumTime;
+	}
+
+	public void setMinimumTime(int minimumTime) {
+		this.minimumTime = minimumTime;
+	}
+
+	public String getAnswer() {
+		return answer;
+	}
+
+	public void setAnswer(String answer) {
+		this.answer = answer;
+	}
+
+	public int getMaximumMarks() {
+		return maximumMarks;
+	}
+
+	public void setMaximumMarks(int maximumMarks) {
+		this.maximumMarks = maximumMarks;
+	}
+
+	public int getScore() {
+		return score;
+	}
+
+	public void setScore(int score) {
+		this.score = score;
+	}
+
+	public PersonalInformation getPersonalInformation() {
+		return personalInformation;
+	}
+
+	public void setPersonalInformation(PersonalInformation personalInformation) {
+		this.personalInformation = personalInformation;
+	}
+    
+    
+
 }

@@ -47,4 +47,87 @@ public class SubscriptionPlan {
 	@JsonBackReference
 	private HR user;
 
+	public Long getSubscription_Id() {
+		return subscription_Id;
+	}
+
+	public void setSubscription_Id(Long subscription_Id) {
+		this.subscription_Id = subscription_Id;
+	}
+
+	public String getPlanType() {
+		return planType;
+	}
+
+	public void setPlanType(String planType) {
+		this.planType = planType;
+	}
+
+	public double getAmount() {
+		return amount;
+	}
+
+	public void setAmount(double amount) {
+		this.amount = amount;
+	}
+
+	public LocalDate getStartDate() {
+		return startDate;
+	}
+
+	public void setStartDate(LocalDate startDate) {
+		this.startDate = startDate;
+	}
+
+	public LocalDate getEndDate() {
+		return endDate;
+	}
+
+	public void setEndDate(LocalDate endDate) {
+		this.endDate = endDate;
+	}
+
+	public String getDescription() {
+		return description;
+	}
+
+	public void setDescription(String description) {
+		this.description = description;
+	}
+
+	public String getAdditionalFeatures() {
+		return additionalFeatures;
+	}
+
+	public void setAdditionalFeatures(String additionalFeatures) {
+		this.additionalFeatures = additionalFeatures;
+	}
+
+	public long getTotalResumes() {
+		return totalResumes;
+	}
+
+	public void setTotalResumes(long totalResumes) {
+		this.totalResumes = totalResumes;
+	}
+
+	public LocalDate getCreatedAt() {
+		return createdAt;
+	}
+
+	public void setCreatedAt(LocalDate createdAt) {
+		this.createdAt = createdAt;
+	}
+
+	public HR getUser() {
+		return user;
+	}
+
+	public void setUser(HR user) {
+		this.user = user;
+	}
+	
+	
+	
+
 }
